@@ -102,11 +102,62 @@ input,select{width:100%;font-size:16px;padding:10px 12px;border-radius:12px;bord
 .picked{outline:4px solid #fff;outline-offset:3px}
 .picked::after{content:" ✓"}
 .note{font-size:13px;color:#cfc9d8;text-align:center;margin:0}
+/* ---- الصفحة الرئيسية ---- */
+body.onLanding .top{display:none}
+.hero{max-width:1240px;margin:auto;padding:clamp(28px,6vw,72px) max(4vw,16px) clamp(24px,4vw,48px);display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+.kicker{margin:0 0 6px;font-weight:800;color:var(--mute);font-size:15px}
+.mega{margin:0;font-size:clamp(84px,15vw,168px);font-weight:900;line-height:.95;letter-spacing:-.02em}
+.tag{font-size:clamp(22px,3vw,30px);font-weight:800;line-height:1.3;margin:14px 0 10px;text-wrap:balance}
+.sub{font-size:17px;color:var(--mute);margin:0 0 22px;max-width:46ch}
+.cta{font-size:clamp(20px,2.4vw,24px);padding:14px 38px;min-height:60px;border-radius:18px;background:var(--ink);color:var(--bg);box-shadow:0 6px 0 color-mix(in srgb,var(--ink) 55%,var(--ch))}
+.invite{background:var(--paper);border:2.5px solid var(--line);border-radius:14px;padding:10px 14px;font-weight:700;margin-bottom:14px;width:fit-content}
+.heroArt{position:relative;min-height:420px;display:grid;place-items:center}
+.fan{position:absolute;inset:0;top:4%}
+.fc{position:absolute;top:0;left:50%;width:min(170px,36%);aspect-ratio:3/4;background:var(--card);border:2.5px solid #000;border-radius:18px;padding:14px;display:flex;flex-direction:column;justify-content:space-between;color:#fff;transform:translateX(var(--x)) rotate(var(--r));transform-origin:50% 120%;box-shadow:0 10px 0 #00000033;animation:deal .7s cubic-bezier(.3,1.4,.5,1) both}
+.fc:nth-child(1){z-index:4}.fc:nth-child(2){z-index:3;animation-delay:.08s}.fc:nth-child(3){z-index:2;animation-delay:.16s}.fc:nth-child(4){z-index:1;animation-delay:.24s}
+@keyframes deal{from{transform:translateX(-50%) rotate(0) translateY(60px);opacity:0}}
+.fc b{color:var(--c);font-size:26px;font-weight:900;line-height:1}
+.fc span{font-size:14px;color:#ddd6e6;font-weight:600}
+.mini{position:relative;z-index:5;margin-top:180px;width:min(250px,70%);border:3px solid var(--line);border-radius:16px;overflow:hidden;background:var(--paper);display:grid;box-shadow:0 8px 0 var(--line)}
+.mini span{display:flex;justify-content:space-between;align-items:center;padding:4px 14px;font-weight:900;border-bottom:2px solid var(--line);font-size:15px}
+.mini span::after{content:"";width:34px;height:10px;border-radius:9px;background:var(--c)}
+.mini span:last-child{border-bottom:0}
+.mini span.on{background:color-mix(in srgb,var(--c) 30%,var(--paper))}
+.mini i{font-style:normal;font-size:15px}
+.band{max-width:1240px;margin:auto;padding:clamp(24px,4vw,48px) max(4vw,16px)}
+.sec{font-size:clamp(30px,4vw,42px);line-height:1.05;margin:0 0 20px}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;counter-reset:s}
+.steps li{background:var(--paper);border:2.5px solid var(--line);border-radius:20px;padding:20px;display:grid;gap:6px;counter-increment:s;box-shadow:0 5px 0 var(--line)}
+.steps li::before{content:counter(s,arabic-indic);font-size:40px;font-weight:900;line-height:1}
+.steps b{font-size:20px}.steps span{color:var(--mute)}
+.types{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.types div{background:var(--card);color:#fff;border:2.5px solid #000;border-radius:20px;padding:20px;display:grid;gap:8px;align-content:start;box-shadow:0 6px 0 var(--c)}
+.types b{color:var(--c);font-size:30px;font-weight:900;line-height:1}
+.types p{margin:0;color:#d9d3e2;font-size:15px}
+.types em{font-style:normal;font-weight:800;background:#ffffff14;border-radius:10px;padding:6px 10px;width:fit-content}
+.final{text-align:center;display:grid;gap:18px;justify-items:center;padding-bottom:72px}
+.final h2{margin:0;font-size:clamp(26px,3.4vw,38px);line-height:1.15;text-wrap:balance}
+/* التسجيل */
+.stage{display:grid;gap:14px}
+.stepn{font-weight:800;font-size:14px}
+.tiles{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.tile{display:grid;justify-items:center;gap:6px;text-align:center;padding:22px 14px;min-height:170px;border-radius:20px}
+.tile .ti{font-size:40px;line-height:1}
+.tile b{font-size:24px;font-weight:900}
+.tile small{font-size:14px;font-weight:600;opacity:.85}
+.tile.host{background:var(--ink);color:var(--bg)}
+.tile.join{background:var(--ch);color:#141217}
+.pink{background:var(--ch)!important;color:#141217!important}
+.link{background:none!important;box-shadow:none!important;border:0!important;color:var(--mute)!important;text-decoration:underline;font-weight:600;min-height:40px}
+.codein{font-size:34px;font-weight:900;letter-spacing:.35em;text-align:center;direction:ltr;min-height:70px}
+@media(max-width:860px){.hero{grid-template-columns:1fr;text-align:center}.sub{margin-inline:auto}.invite{margin-inline:auto}.heroArt{min-height:380px}.steps{grid-template-columns:1fr}.types{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.fan{transform:scale(.8);transform-origin:50% 0}.heroArt{min-height:340px}.mini{margin-top:150px}.types{grid-template-columns:1fr}.tiles{grid-template-columns:1fr}.tile{min-height:130px}.fc{width:40%}}
+@media(max-width:860px){.cta{width:100%;max-width:360px}}
 @media(max-width:860px){.board{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.towerwrap{grid-column:1/-1;order:-1;max-width:420px;width:100%;justify-self:center}}
 @media(max-width:600px){.board{grid-template-columns:minmax(0,1fr)}.side.left{grid-template-columns:1fr 1fr}.deck{min-height:110px}.deck b{font-size:26px}.reveal{grid-template-columns:1fr}}
 </style>
 </head>
-<body>
+<body class="onLanding">
 <header class="top">
   <h1 class="logo">سَوا <small>كم تعرفون بعض؟ اطلعوا البرج مع بعض</small></h1>
   <nav>
@@ -116,20 +167,94 @@ input,select{width:100%;font-size:16px;padding:10px 12px;border-radius:12px;bord
 </header>
 
 <!-- البداية -->
-<section class="screen" id="home">
-  <form class="panel" id="homeForm">
-    <h2>العبوا سوا، كل واحد من جواله</h2>
-    <p>ادخلوا مكالمة (ديسكورد مثلاً)، واحد ينشئ غرفة ويرسل الكود لصاحبه. تبدون من الطابق ٤: الصح يطلعكم والغلط ينزلكم. تعدّون السابع تفوزون، وتطيحون تحت الأول تخسرون.</p>
-    <label class="lbl" for="myName">اسمك</label>
-    <input id="myName" maxlength="16" placeholder="اكتب اسمك" autocomplete="off">
-    <button type="button" id="createBtn" class="dark">أنشئ غرفة جديدة</button>
-    <div class="or">أو ادخل غرفة صاحبك</div>
-    <div class="joinrow">
-      <input id="joinCode" inputmode="numeric" maxlength="4" placeholder="٠٠٠٠" autocomplete="off" aria-label="كود الغرفة">
-      <button type="submit" id="joinBtn">ادخل</button>
+<!-- الصفحة الرئيسية -->
+<section id="landing">
+  <div class="hero">
+    <div class="heroText">
+      <p class="kicker">لعبة لشخصين · أونلاين · بالعربي</p>
+      <h1 class="mega">سَوا</h1>
+      <p class="tag">كم تعرفون بعض فعلًا؟ اطلعوا البرج مع بعض… أو طيحوا مع بعض.</p>
+      <p class="sub">ادخلوا مكالمة، كل واحد من جهازه، وتحدّوا بعض بأربع أنواع بطاقات. الصح يطلّعكم طابق، والغلط ينزّلكم.</p>
+      <div id="inviteNote" class="invite" hidden>🎉 صاحبك عازمك على غرفة — اضغط «يلا نلعب»</div>
+      <button class="cta" id="playBtn">يلا نلعب</button>
     </div>
+    <div class="heroArt" aria-hidden="true">
+      <div class="fan">
+        <div class="fc" style="--c:var(--rb);--r:-16deg;--x:-62%"><b>ربط</b><span>قهوة + ليل</span></div>
+        <div class="fc" style="--c:var(--sh);--r:-5deg;--x:-22%"><b>تشابه</b><span>___ ميلاد</span></div>
+        <div class="fc" style="--c:var(--ar);--r:6deg;--x:18%"><b>أرقام</b><span>رقمك: ١٧</span></div>
+        <div class="fc" style="--c:var(--ch);--r:16deg;--x:58%"><b>تحدي</b><span>أكلة صاحبك؟</span></div>
+      </div>
+      <div class="mini">
+        <span style="--c:var(--rb)">٧</span><span style="--c:var(--ch)">٦</span><span style="--c:var(--ar)">٥</span>
+        <span class="on" style="--c:var(--sh)">٤ <i>👥</i></span>
+        <span style="--c:var(--ar)">٣</span><span style="--c:var(--ch)">٢</span><span style="--c:var(--rb)">١</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="band">
+    <h2 class="sec">كيف تلعبون</h2>
+    <ol class="steps">
+      <li><b>ادخلوا مكالمة</b><span>ديسكورد أو أي مكالمة. واحد ينشئ غرفة ويرسل الكود لصاحبه.</span></li>
+      <li><b>تبدون من الطابق الرابع</b><span>كل طابق له نوع بطاقة. تكتبون أجوبتكم بالسر وتنكشف مع بعض.</span></li>
+      <li><b>القرار مشترك</b><span>«جبناها» أو «غلطنا» — ما يتحرك شي لين تتفقون. فوق السابع فوز، وتحت الأول خسارة.</span></li>
+    </ol>
+  </div>
+
+  <div class="band">
+    <h2 class="sec">أربع أنواع بطاقات</h2>
+    <div class="types">
+      <div style="--c:var(--sh)"><b>تشابه</b><p>كمّلوا الجملة وكل واحد يكتب كلمة. لازم تطلع نفس الكلمة.</p><em>كورة ___ ؟</em></div>
+      <div style="--c:var(--ch)"><b>تحدي</b><p>أسئلة عن بعض. تكتبون، تنكشف الأجوبة، وتقررون مع بعض.</p><em>وش أكلة صاحبك المفضلة؟</em></div>
+      <div style="--c:var(--rb)"><b>ربط</b><p>كلمتين عشوائية، اكتبوا كلمة تجمعهم. اختلفتوا؟ كلماتكم تصير الجديدة — ٣ محاولات.</p><em>بحر + ثلج</em></div>
+      <div style="--c:var(--ar)"><b>أرقام</b><p>كل واحد معه رقم سري من ١ إلى ٥٠. اقنعوا بعض بدون أرقام: مين رقمه أقل؟</p><em>١٧ أو ٤٢؟</em></div>
+    </div>
+  </div>
+
+  <div class="band final">
+    <h2>جاهزين تعرفون إذا أنتم على نفس الموجة؟</h2>
+    <button class="cta" id="playBtn2">يلا نلعب</button>
+  </div>
+</section>
+
+<!-- التسجيل -->
+<section class="screen" id="home" hidden>
+  <div class="panel">
+    <!-- ١: الاسم -->
+    <form id="stName" class="stage">
+      <p class="stepn">الخطوة ١ من ٢</p>
+      <h2>وش اسمك؟</h2>
+      <input id="myName" maxlength="16" placeholder="اكتب اسمك" autocomplete="off">
+      <button type="submit" class="dark">التالي</button>
+      <button type="button" class="link" id="backLanding">رجوع</button>
+    </form>
+    <!-- ٢: وش تبي تسوي -->
+    <div id="stMode" class="stage" hidden>
+      <p class="stepn">الخطوة ٢ من ٢</p>
+      <h2 id="hiName"></h2>
+      <p>اختار واحد بس — المضيف ينشئ الغرفة، وصاحبه يدخل بالكود.</p>
+      <div class="tiles">
+        <button type="button" class="tile host" id="tileCreate">
+          <span class="ti">👑</span><b>أنشئ غرفة</b><small>أنا المضيف — أبي كود أرسله لصاحبي</small>
+        </button>
+        <button type="button" class="tile join" id="tileJoin">
+          <span class="ti">🔑</span><b>ادخل غرفة</b><small>عندي كود من صاحبي</small>
+        </button>
+      </div>
+      <button type="button" class="link" id="backName">تغيير الاسم</button>
+    </div>
+    <!-- ٣: الدخول بكود -->
+    <form id="stJoin" class="stage" hidden>
+      <p class="stepn">دخول غرفة صاحبك</p>
+      <h2>اكتب كود الغرفة</h2>
+      <p>الكود ٤ أرقام، تلقاه عند صاحبك تحت «كود الغرفة».</p>
+      <input id="joinCode" class="codein" inputmode="numeric" maxlength="4" placeholder="٠٠٠٠" autocomplete="off" aria-label="كود الغرفة">
+      <button type="submit" class="pink" id="joinBtn">ادخل الغرفة</button>
+      <button type="button" class="link" id="backMode">رجوع</button>
+    </form>
     <div class="err" id="homeErr" role="alert"></div>
-  </form>
+  </div>
 </section>
 
 <!-- الانتظار -->

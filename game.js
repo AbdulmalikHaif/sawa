@@ -139,7 +139,7 @@ function createRoom(tries = 0) {
   const name = clean($("#myName").value);
   if (!name) return homeErr("اكتب اسمك أول");
   if (!window.Peer) return homeErr("ما قدرنا نحمّل مكتبة الاتصال — تأكد من النت");
-  saveName(name); homeErr("جاري إنشاء الغرفة…", true);
+  saveName(name); homeErr("جاري إنشاء الغرفة…", true); $("#tileCreate").disabled = true;
   code = String(Math.floor(1000 + Math.random() * 9000));
   role = "host"; me = 0; S = freshState([name, ""]);
   net = Net.host(code, {
@@ -149,7 +149,7 @@ function createRoom(tries = 0) {
     onLeave: () => { S.online[1] = false; push(); },
     onError: e => {
       if (e === "unavailable-id" && tries < 4) { net.close(); return createRoom(tries + 1); }
-      if (V) return; homeErr(errText(e)); role = null;
+      if (V) return; homeErr(errText(e)); role = null; $("#tileCreate").disabled = false;
     }
   });
 }
@@ -177,7 +177,7 @@ function alertBox(t, x) { $("#alertTitle").textContent = t; $("#alertText").text
 function leave() { try { net && net.close(); } catch (e) {} location.href = location.pathname + location.search.replace(/([?&])room=\d+&?/, "$1").replace(/[?&]$/, ""); }
 
 /* ================= الرسم ================= */
-function show(id) { ["home", "lobby", "game"].forEach(s => $("#" + s).hidden = s !== id); }
+function show(id) { ["landing", "home", "lobby", "game"].forEach(s => $("#" + s).hidden = s !== id); document.body.classList.toggle("onLanding", id === "landing"); }
 function whoList(el, v) {
   el.innerHTML = "";
   v.names.forEach((n, i) => {
@@ -339,8 +339,23 @@ setInterval(() => {
 }, 200);
 
 /* ================= الأحداث ================= */
-$("#createBtn").onclick = () => createRoom();
-$("#homeForm").addEventListener("submit", e => { e.preventDefault(); joinRoom(); });
+// خطوات التسجيل: الاسم ← (أنشئ | ادخل)
+function stage(id) { ["stName", "stMode", "stJoin"].forEach(s => $("#" + s).hidden = s !== id); homeErr(""); const f = $("#" + id).querySelector("input"); if (f) setTimeout(() => f.focus(), 30); }
+const qRoom = (new URLSearchParams(location.search).get("room") || "").replace(/\D/g, "").slice(0, 4);
+function goPlay() { show("home"); stage("stName"); scrollTo(0, 0); }
+$("#playBtn").onclick = goPlay; $("#playBtn2").onclick = goPlay;
+$("#backLanding").onclick = () => show("landing");
+$("#stName").addEventListener("submit", e => {
+  e.preventDefault(); const n = clean($("#myName").value);
+  if (!n) return homeErr("اكتب اسمك أول");
+  saveName(n); $("#hiName").textContent = `أهلًا ${n}! وش تبي تسوي؟`;
+  if (qRoom.length === 4) { $("#joinCode").value = qRoom; stage("stJoin"); } else stage("stMode");
+});
+$("#tileCreate").onclick = () => createRoom();
+$("#tileJoin").onclick = () => stage("stJoin");
+$("#backName").onclick = () => stage("stName");
+$("#backMode").onclick = () => stage("stMode");
+$("#stJoin").addEventListener("submit", e => { e.preventDefault(); joinRoom(); });
 $("#startBtn").onclick = () => send({ t: "start" });
 $("#timerSel").onchange = e => send({ t: "timer", v: +e.target.value });
 $("#timerSel2").onchange = e => send({ t: "timer", v: +e.target.value });
@@ -365,7 +380,6 @@ addEventListener("resize", placeToken);
 addEventListener("beforeunload", () => { try { net && net.close(); } catch (e) {} });
 
 try { $("#myName").value = localStorage.getItem("sawa-name") || ""; } catch (e) {}
-const qRoom = new URLSearchParams(location.search).get("room");
-if (qRoom) { $("#joinCode").value = qRoom; $("#homeErr").style.color = "var(--mute)"; $("#homeErr").textContent = "صاحبك عازمك! اكتب اسمك واضغط ادخل"; }
+if (qRoom.length === 4) $("#inviteNote").hidden = false;
 $("#openSet").hidden = $("#leave").hidden = true;
 }
