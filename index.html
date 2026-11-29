@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سَوا — العب مع صاحبك أونلاين</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffd84a,#17151c);--ink:light-dark(#141217,#f4f1ea);--paper:light-dark(#fff8dc,#24212b);--card:#141217;--line:light-dark(#141217,#f4f1ea);
+--sh:#3d8bff;--ch:#ff5d8f;--rb:#9be84a;--mute:light-dark(#5b5448,#a8a2b4)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,"Segoe UI",Tahoma,sans-serif;overflow-x:clip;min-height:100vh}
+button,input,select{font:inherit}
+button{cursor:pointer;min-height:44px;border-radius:14px;border:2.5px solid var(--line);background:var(--paper);color:var(--ink);font-weight:800;padding:8px 18px;box-shadow:0 4px 0 var(--line);transition:transform .08s,box-shadow .08s}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--sh);outline-offset:2px}
+button:disabled{opacity:.4;cursor:not-allowed}
+.dark{background:var(--ink)!important;color:var(--bg)!important}
+input,select{width:100%;font-size:16px;padding:10px 12px;border-radius:12px;border:2.5px solid var(--line);background:var(--bg);color:var(--ink);min-height:48px}
+[hidden]{display:none!important}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:18px max(4vw,16px) 0;max-width:1240px;margin:auto}
+.logo{font-size:clamp(32px,5vw,46px);font-weight:900;line-height:1.05;margin:0}
+.logo small{display:block;margin-top:6px;font-size:14px;font-weight:600;color:var(--mute)}
+.top nav{display:flex;gap:10px;flex-wrap:wrap}
+.screen{max-width:1240px;margin:auto;padding:24px max(4vw,16px) 48px}
+.panel{background:var(--paper);color:var(--ink);border:3px solid var(--line);border-radius:24px;width:min(560px,100%);margin-inline:auto;padding:clamp(18px,3vw,28px);display:grid;gap:14px;box-shadow:0 6px 0 var(--line)}
+.panel h2,.panel h3{margin:0;font-size:30px;line-height:1.1}
+.panel p{margin:0;color:var(--mute);font-size:15px}
+.or{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:14px}.or::before,.or::after{content:"";flex:1;border-top:2px dashed var(--line);opacity:.4}
+.joinrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.joinrow input{letter-spacing:.3em;text-align:center;font-weight:800;direction:ltr}
+.err{color:#d6204f;font-weight:600;font-size:14px;min-height:20px}
+.code{font-size:clamp(48px,12vw,72px);font-weight:900;letter-spacing:.15em;text-align:center;direction:ltr;line-height:1}
+.who{display:grid;gap:8px;font-weight:600}
+.who div{display:flex;align-items:center;gap:10px}
+.who i{width:16px;height:16px;border-radius:50%;background:var(--ink);flex:none}
+.who i.b{background:var(--ch)}
+.who i.off{background:transparent;border:2.5px dashed var(--mute)}
+.lbl{font-weight:800;font-size:15px}
+/* board */
+.board{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px) minmax(0,1fr);gap:clamp(16px,3vw,40px);align-items:start}
+.side{display:grid;gap:18px}
+.deck{background:var(--card);color:#fff;border-radius:20px;min-height:150px;padding:18px 20px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:6px 6px 0 #00000040,12px 12px 0 #00000022;border:2.5px solid #000;opacity:.5;filter:saturate(.5);transition:opacity .3s,transform .3s}
+.deck b{font-size:34px;font-weight:900;line-height:1.05;color:var(--c)}
+.deck span{font-size:14px;color:#cfc9d8}
+.deck.on{opacity:1;filter:none;transform:rotate(-2deg) scale(1.03);outline:4px solid var(--c);outline-offset:4px}
+.msg{background:var(--paper);border:2.5px solid var(--line);border-radius:20px;padding:18px;display:grid;gap:12px;box-shadow:0 5px 0 var(--line)}
+.msg h2{margin:0;font-size:24px;line-height:1.2}
+.msg p{margin:0;color:var(--mute);font-size:15px}
+.towerwrap{display:grid;gap:6px}
+.cap{text-align:center;font-weight:900;font-size:20px}
+.tower{position:relative;border:3px solid var(--line);border-radius:18px;overflow:hidden;background:var(--paper);display:grid}
+.lvl{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 16px;height:clamp(70px,10vh,92px);border-bottom:2.5px solid var(--line)}
+.lvl:last-of-type{border-bottom:0}
+.lvl .n{font-size:30px;font-weight:900}
+.lvl .t{font-weight:800;padding:4px 12px;border-radius:999px;background:var(--c);color:#141217;font-size:15px}
+.lvl.here{background:color-mix(in srgb,var(--c) 28%,var(--paper))}
+.token{position:absolute;inset-inline-start:50%;translate:50% 0;display:flex;transition:top .6s cubic-bezier(.5,1.6,.5,1)}
+.token i{width:34px;height:34px;border-radius:50%;border:2.5px solid var(--line);display:grid;place-items:center;font-style:normal;font-weight:900;font-size:14px;background:var(--ink);color:var(--bg)}
+.token i+i{margin-inline-start:-10px;background:var(--ch);color:#141217}
+.log{font-size:14px;color:var(--mute);text-align:center;min-height:22px}
+/* modals */
+.veil{position:fixed;inset:0;background:#141217cc;display:none;place-items:center;padding:16px;z-index:10;overflow-y:auto}
+.veil.show{display:grid}
+.big{background:var(--card);color:#fff;border-radius:26px;border:3px solid #000;width:min(580px,100%);padding:clamp(20px,4vw,32px);display:grid;gap:16px;box-shadow:0 0 0 4px var(--c);animation:pop .35s cubic-bezier(.4,1.5,.5,1)}
+@keyframes pop{from{transform:scale(.85) rotate(-3deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.big .head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.big h3{margin:0;font-size:clamp(32px,6vw,44px);line-height:1.05;color:var(--c);font-weight:900}
+.chip{background:#ffffff1a;border-radius:999px;padding:4px 12px;font-size:14px;font-weight:600;color:#e8e4ee}
+.big .rule{margin:0;color:#cfc9d8;font-size:15px}
+.q{font-size:clamp(24px,4.5vw,32px);font-weight:800;line-height:1.35;margin:0;text-wrap:balance}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px}
+.pair div{background:#fff;color:#141217;border-radius:16px;padding:18px 10px;text-align:center;font-size:clamp(22px,4vw,30px);font-weight:900;box-shadow:0 5px 0 var(--c);overflow-wrap:anywhere}
+.pair em{font-style:normal;font-size:28px;font-weight:900;color:var(--c)}
+.blank{display:inline-block;min-width:3.2em;border-bottom:4px dashed var(--c);margin-inline:6px}
+.tbar{height:10px;border-radius:99px;background:#ffffff22;overflow:hidden}
+.tbar i{display:block;height:100%;background:var(--c);width:100%;transition:width .25s linear}
+.tnum{font-weight:800;font-size:14px;color:#cfc9d8}
+.ans{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.ans input{background:#fff;color:#141217;border-color:#000;font-size:18px;font-weight:600}
+.big button{border-color:#000;box-shadow:0 4px 0 #000}
+.go{background:var(--c)!important;color:#141217!important}
+.ok{background:var(--rb)!important;color:#141217!important}
+.no{background:#fff!important;color:#141217!important}
+.ghost{background:transparent!important;color:#cfc9d8!important;border-color:#5a5466!important;box-shadow:none!important;min-height:40px;font-size:14px}
+.status{display:flex;gap:8px;flex-wrap:wrap;font-size:14px}
+.status span{background:#ffffff14;border-radius:999px;padding:4px 12px}
+.status .done{background:color-mix(in srgb,var(--rb) 35%,transparent)}
+.reveal{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.reveal div{background:#fff;color:#141217;border-radius:16px;padding:12px;text-align:center;box-shadow:0 5px 0 var(--c)}
+.reveal small{display:block;font-size:13px;color:#5b5448;font-weight:600}
+.reveal b{display:block;font-size:clamp(20px,4vw,28px);font-weight:900;overflow-wrap:anywhere}
+.reveal .empty b{color:#a39c90;font-size:18px}
+.verdict{font-size:22px;font-weight:900;text-align:center;margin:0}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row button{flex:1 1 160px}
+.note{font-size:13px;color:#cfc9d8;text-align:center;margin:0}
+@media(max-width:860px){.board{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.towerwrap{grid-column:1/-1;order:-1;max-width:420px;width:100%;justify-self:center}}
+@media(max-width:600px){.board{grid-template-columns:minmax(0,1fr)}.side.left{grid-template-columns:1fr 1fr}.deck{min-height:110px}.deck b{font-size:26px}.reveal{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1 class="logo">سَوا <small>كم تعرفون بعض؟ اطلعوا البرج مع بعض</small></h1>
+  <nav>
+    <button id="openSet" hidden>الإعدادات ⚙</button>
+    <button id="leave" hidden>طلوع</button>
+  </nav>
+</header>
+
+<!-- البداية -->
+<section class="screen" id="home">
+  <form class="panel" id="homeForm">
+    <h2>العبوا سوا، كل واحد من جواله</h2>
+    <p>واحد ينشئ غرفة ويرسل الكود لصاحبه. تبدون من الطابق ٣: الصح يطلعكم والغلط ينزلكم. تعدّون الخامس تفوزون، وتطيحون تحت الأول تخسرون.</p>
+    <label class="lbl" for="myName">اسمك</label>
+    <input id="myName" maxlength="16" placeholder="اكتب اسمك" autocomplete="off">
+    <button type="button" id="createBtn" class="dark">أنشئ غرفة جديدة</button>
+    <div class="or">أو ادخل غرفة صاحبك</div>
+    <div class="joinrow">
+      <input id="joinCode" inputmode="numeric" maxlength="4" placeholder="٠٠٠٠" autocomplete="off" aria-label="كود الغرفة">
+      <button type="submit" id="joinBtn">ادخل</button>
+    </div>
+    <div class="err" id="homeErr" role="alert"></div>
+  </form>
+</section>
+
+<!-- الانتظار -->
+<section class="screen" id="lobby" hidden>
+  <div class="panel">
+    <p style="text-align:center">كود الغرفة</p>
+    <div class="code" id="lobbyCode"></div>
+    <button id="copyLink">انسخ رابط الدعوة</button>
+    <div class="who" id="lobbyWho"></div>
+    <label class="lbl" for="timerSel">الموقت لكل بطاقة</label>
+    <select id="timerSel"></select>
+    <button id="startBtn" class="dark">ابدأوا اللعب</button>
+    <p id="lobbyNote" style="text-align:center"></p>
+  </div>
+</section>
+
+<!-- اللعب -->
+<section class="screen" id="game" hidden>
+  <div class="board">
+    <section class="side">
+      <div class="deck" data-type="tahaddi" style="--c:var(--ch)"><b>تحدي</b><span data-count="tahaddi"></span></div>
+      <div class="msg">
+        <h2 id="msgTitle"></h2>
+        <p id="msgText"></p>
+        <button id="drawBtn" class="dark">نعم، اسحبوا البطاقة</button>
+      </div>
+      <div class="who" id="gameWho"></div>
+    </section>
+    <section class="towerwrap" aria-label="البرج">
+      <div class="cap">🏆 فوز</div>
+      <div class="tower" id="tower"></div>
+      <div class="cap">💀 خسارة</div>
+      <div class="log" id="log"></div>
+    </section>
+    <section class="side left">
+      <div class="deck" data-type="rabt" style="--c:var(--rb)"><b>ربط</b><span data-count="rabt"></span></div>
+      <div class="deck" data-type="tashabuh" style="--c:var(--sh)"><b>تشابه</b><span data-count="tashabuh"></span></div>
+    </section>
+  </div>
+</section>
+
+<!-- البطاقة -->
+<div class="veil" id="cardV">
+  <div class="big" id="big">
+    <div class="head"><h3 id="cType"></h3><span class="chip" id="cAttempt"></span></div>
+    <p class="rule" id="cRule"></p>
+    <div id="cBody"></div>
+    <div id="tWrap"><div class="tbar"><i id="tBar"></i></div><span class="tnum" id="tNum"></span></div>
+    <form class="ans" id="ansForm">
+      <input id="ansIn" maxlength="40" placeholder="اكتب جوابك بالسر…" autocomplete="off">
+      <button type="submit" class="go">أرسل</button>
+    </form>
+    <div class="status" id="status"></div>
+    <div id="revealWrap" hidden>
+      <div class="reveal" id="reveal"></div>
+      <p class="verdict" id="verdict" style="margin-top:14px"></p>
+      <div class="row" id="voteRow" style="margin-top:12px">
+        <button class="ok" id="voteYes">احسبوها صح ✓</button>
+        <button class="no" id="voteNo">غلطنا ✗</button>
+      </div>
+      <button class="go" id="nextBtn" style="width:100%;margin-top:12px">كمّلوا</button>
+      <p class="note" id="voteNote" style="margin-top:8px"></p>
+    </div>
+    <button class="ghost" id="jokerBtn">🃏 جوكر: بدّلوا البطاقة (مرة وحدة باللعبة)</button>
+  </div>
+</div>
+
+<!-- النهاية -->
+<div class="veil" id="endV">
+  <div class="panel" style="text-align:center">
+    <div style="font-size:72px;line-height:1" id="endIcon"></div>
+    <h3 id="endTitle"></h3>
+    <p id="endText"></p>
+    <button id="againBtn" class="dark">نعيدها؟</button>
+  </div>
+</div>
+
+<!-- الإعدادات -->
+<div class="veil" id="setV">
+  <div class="panel">
+    <h3>الإعدادات</h3>
+    <label class="lbl" for="timerSel2">الموقت لكل بطاقة</label>
+    <select id="timerSel2"></select>
+    <p>التغيير يوصل لصاحبك ويبدأ من البطاقة الجاية.</p>
+    <button id="closeSet" class="dark">تم</button>
+  </div>
+</div>
+
+<!-- تنبيه -->
+<div class="veil" id="alertV">
+  <div class="panel" style="text-align:center">
+    <h3 id="alertTitle"></h3>
+    <p id="alertText"></p>
+    <button id="alertBtn" class="dark">رجوع للبداية</button>
+  </div>
+</div>
+
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="cards.js"></script>
+<script src="net.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
