@@ -5,10 +5,12 @@ const AR = n => String(n).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
 const EN = s => String(s).replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
 const clean = (s, n = 16) => String(s || "").replace(/\s+/g, " ").trim().slice(0, n);
 
-const LEVELS = { 1: "rabt", 2: "tahaddi", 3: "tashabuh", 4: "tahaddi", 5: "rabt" };
+const LEVELS = { 1: "rabt", 2: "tahaddi", 3: "arqam", 4: "tashabuh", 5: "arqam", 6: "tahaddi", 7: "rabt" };
+const TOP = 7, START = 4, MAXNUM = 50;
 const TYPES = {
   tashabuh: { name: "تشابه", c: "var(--sh)", rule: "كمّلوا الجملة. كل واحد يكتب كلمة — لازم تطلع نفس الكلمة." },
   tahaddi:  { name: "تحدي",  c: "var(--ch)", rule: "كل واحد يكتب جوابه، وبعدها تشوفون إذا جبتوها." },
+  arqam:    { name: "أرقام", c: "var(--ar)", rule: "كل واحد معه رقم سري من ١ إلى ٥٠. تكلموا وأقنعوا بعض بدون ما تقولون أرقامكم، وبعدها اختاروا مين رقمه أقل — لازم تتفقون وتصيبون." },
   rabt:     { name: "ربط",   c: "var(--rb)", rule: "اكتبوا كلمة وحدة تربط الكلمتين. إذا اختلفتوا، كلماتكم تصير هي الجديدة — عندكم ٣ محاولات." }
 };
 const TIMERS = [0, 15, 30, 45, 60];
@@ -27,15 +29,20 @@ let lastSeen = 0, localDeadline = 0, hostTimer = null, lastCardKey = "";
 
 /* ================= المضيف ================= */
 function freshState(names) {
-  return { phase: "lobby", names, online: [true, false], timer: 0, lvl: 3, joker: true, type: null, card: null,
+  return { phase: "lobby", names, online: [true, false], timer: 0, lvl: START, joker: true, type: null, card: null, cardId: 0, nums: null,
     attempt: 1, answers: [null, null], votes: [null, null], match: false, outcome: null, log: "", win: null, moves: 0, deadline: 0 };
 }
 const piles = {};
 function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function pull(t) { if (!piles[t] || !piles[t].length) piles[t] = shuffle(CARDS[t] || []); return piles[t].pop(); }
 
+// بطاقات الأرقام: ١–٥٠، كل واحد ياخذ رقم، وبعد المرحلة ترجع للكومة وتنخلط
+let numPool = shuffle(Array.from({ length: MAXNUM }, (_, i) => i + 1));
+function takeNums() { if (numPool.length < 2) numPool = shuffle(Array.from({ length: MAXNUM }, (_, i) => i + 1)); return [numPool.pop(), numPool.pop()]; }
+function returnNums() { if (S.nums) { numPool.push(...S.nums); numPool = shuffle(numPool); S.nums = null; } }
 function resetGame() {
-  Object.assign(S, { lvl: 3, joker: true, type: null, card: null, attempt: 1, answers: [null, null], votes: [null, null],
+  if (S.nums) { returnNums(); }
+  Object.assign(S, { lvl: START, joker: true, type: null, card: null, attempt: 1, answers: [null, null], votes: [null, null],
     match: false, outcome: null, log: "", win: null, moves: 0, deadline: 0 });
 }
 function startAnswering() {
@@ -45,8 +52,10 @@ function startAnswering() {
   if (S.timer) hostTimer = setTimeout(() => { if (S.phase === "answer") { S.answers = S.answers.map(a => a ?? ""); reveal(); push(); } }, S.timer * 1000 + 300);
 }
 function drawCard() {
-  S.type = LEVELS[S.lvl]; S.attempt = 1;
-  if (S.type === "rabt") {
+  returnNums();
+  S.type = LEVELS[S.lvl]; S.attempt = 1; S.cardId++;
+  if (S.type === "arqam") { S.nums = takeNums(); S.card = { nums: true }; }
+  else if (S.type === "rabt") {
     const a = pull("rabt"); let b = pull("rabt"), guard = 0;
     while (b === a && guard++ < 5) b = pull("rabt");
     S.card = { pair: [a, b] };
@@ -56,13 +65,17 @@ function drawCard() {
 function reveal() {
   clearTimeout(hostTimer); S.phase = "reveal"; S.deadline = 0;
   const [a, b] = S.answers, empty = !a || !b;
+  if (S.type === "arqam") { // الجواب = رقم اللاعب اللي اختاروه (٠ أو ١)
+    const low = S.nums[0] < S.nums[1] ? "0" : "1";
+    S.match = !empty && a === b && a === low; S.outcome = S.match ? "up" : "down"; return;
+  }
   S.match = !empty && norm(a) === norm(b);
   if (S.match) S.outcome = "up";
   else if (empty) S.outcome = (S.type === "rabt" && S.attempt < 3) ? "retry" : "down";
 }
-function resolveVotes() {
-  if (S.votes.includes("no")) S.outcome = (S.type === "rabt" && S.attempt < 3) ? "retry" : "down";
-  else if (S.votes[0] === "yes" && S.votes[1] === "yes") S.outcome = "up";
+function resolveVotes() { // القرار مشترك: ما يصير شي لين الاثنين يختارون نفس الشي
+  if (!S.votes[0] || S.votes[0] !== S.votes[1]) return;
+  S.outcome = S.votes[0] === "yes" ? "up" : (S.type === "rabt" && S.attempt < 3) ? "retry" : "down";
 }
 function applyOutcome() {
   const o = S.outcome;
@@ -70,8 +83,9 @@ function applyOutcome() {
     if (S.answers[0] && S.answers[1]) S.card = { pair: [S.answers[0], S.answers[1]] };
     S.attempt++; startAnswering(); return;
   }
+  returnNums();
   const from = S.lvl; S.moves++; S.lvl += o === "up" ? 1 : -1;
-  if (S.lvl > 5) { S.lvl = 5; S.phase = "end"; S.win = true; return; }
+  if (S.lvl > TOP) { S.lvl = TOP; S.phase = "end"; S.win = true; return; }
   if (S.lvl < 1) { S.lvl = 1; S.phase = "end"; S.win = false; return; }
   S.phase = "ready"; S.card = null;
   S.log = o === "up" ? `كفو! طلعتوا من ${AR(from)} إلى ${AR(S.lvl)} ⬆` : `أوه.. نزلتوا من ${AR(from)} إلى ${AR(S.lvl)} ⬇`;
@@ -85,12 +99,19 @@ function act(p, a) {
     case "start": if (p !== 0 || !S.online[1] || S.phase !== "lobby") return; resetGame(); S.phase = "ready"; break;
     case "draw": if (S.phase !== "ready") return; drawCard(); break;
     case "answer":
-      if (S.phase !== "answer" || S.answers[p] != null) return;
+      if (S.phase !== "answer") return;
+      if (S.type === "arqam") { // الاختيار يتغير لين يتفقون
+        if (!["0", "1"].includes(String(a.text))) return;
+        S.answers[p] = String(a.text);
+        if (S.answers[0] != null && S.answers[0] === S.answers[1]) reveal();
+        break;
+      }
+      if (S.answers[p] != null) return;
       S.answers[p] = clean(a.text, 40);
       if (S.answers[0] != null && S.answers[1] != null) reveal();
       break;
     case "joker": if (S.phase !== "answer" || !S.joker || S.attempt > 1 || S.answers.some(x => x != null)) return; S.joker = false; drawCard(); break;
-    case "vote": if (S.phase !== "reveal" || S.outcome || !["yes", "no"].includes(a.v)) return; S.votes[p] = a.v; resolveVotes(); break;
+    case "vote": if (S.phase !== "reveal" || S.outcome || !["yes", "no"].includes(a.v)) return; S.votes[p] = a.v; resolveVotes(); break; // يقدر يغير صوته لين يتفقون
     case "next": if (S.phase !== "reveal" || !S.outcome) return; applyOutcome(); break;
     case "again": if (S.phase !== "end") return; resetGame(); S.phase = "ready"; break;
     default: return;
@@ -98,16 +119,17 @@ function act(p, a) {
   push();
 }
 // ما نرسل الأجوبة قبل الكشف
-function view() {
+function view(p) {
   const v = JSON.parse(JSON.stringify(S));
+  if (S.nums && S.phase === "answer") v.nums = S.nums.map((n, i) => i === p ? n : null);
   v.sub = S.answers.map(x => x != null);
-  if (S.phase === "answer") v.answers = [null, null];
+  if (S.phase === "answer") { v.mypick = S.type === "arqam" ? S.answers[p] : null; v.disagree = S.type === "arqam" && S.answers[0] != null && S.answers[1] != null && S.answers[0] !== S.answers[1]; v.answers = [null, null]; }
   v.remain = S.deadline ? Math.max(0, S.deadline - Date.now()) : 0;
-  v.counts = { tashabuh: CARDS.tashabuh.length, tahaddi: CARDS.tahaddi.length, rabt: CARDS.rabt.length };
+  v.counts = { tashabuh: CARDS.tashabuh.length, tahaddi: CARDS.tahaddi.length, rabt: CARDS.rabt.length, arqam: MAXNUM };
   delete v.deadline;
   return v;
 }
-function push() { const v = view(); net && net.send({ t: "state", s: v }); render(v); }
+function push() { net && net.send({ t: "state", s: view(1) }); render(view(0)); }
 
 /* ================= الاتصال ================= */
 function send(a) { if (role === "host") act(0, a); else net && net.send(a); }
@@ -187,7 +209,7 @@ function render(v) {
   // البرج
   const tw = $("#tower");
   if (!tw.children.length) {
-    for (let l = 5; l >= 1; l--) {
+    for (let l = TOP; l >= 1; l--) {
       const tt = TYPES[LEVELS[l]], d = document.createElement("div");
       d.className = "lvl"; d.style.setProperty("--c", tt.c); d.dataset.l = l;
       d.innerHTML = `<span class="n">${AR(l)}</span><span class="t">${tt.name}</span>`;
@@ -199,7 +221,7 @@ function render(v) {
   document.querySelectorAll(".lvl").forEach(r => r.classList.toggle("here", +r.dataset.l === v.lvl));
   placeToken();
   document.querySelectorAll(".deck").forEach(d => d.classList.toggle("on", d.dataset.type === LEVELS[v.lvl]));
-  document.querySelectorAll("[data-count]").forEach(s => s.textContent = AR(v.counts[s.dataset.count] || 0) + " بطاقة");
+  document.querySelectorAll("[data-count]").forEach(s => s.textContent = s.dataset.count === "arqam" ? "أرقام من ١ إلى ٥٠" : AR(v.counts[s.dataset.count] || 0) + " بطاقة");
   whoList($("#gameWho"), v);
   $("#log").textContent = v.log || "";
   $("#msgTitle").textContent = `بدء ${t.name}؟`;
@@ -219,13 +241,19 @@ function render(v) {
 }
 
 function renderCard(v) {
-  const t = TYPES[v.type], key = JSON.stringify([v.card, v.attempt, v.type]);
+  const t = TYPES[v.type], key = JSON.stringify([v.cardId, v.card, v.attempt, v.type]);
   const big = $("#big"); big.style.setProperty("--c", t.c);
   if (key !== lastCardKey) { // بطاقة جديدة: نبنيها من جديد
     lastCardKey = key;
     $("#cType").textContent = t.name; $("#cRule").textContent = t.rule;
     const b = $("#cBody"); b.innerHTML = "";
-    if (v.card.pair) {
+    if (v.card.nums) {
+      const w = document.createElement("div"); w.className = "secret";
+      const s1 = document.createElement("small"); s1.textContent = "رقمك السري";
+      const n = document.createElement("b"); n.textContent = v.nums && v.nums[me] != null ? AR(v.nums[me]) : "؟";
+      w.append(s1, n); b.append(w);
+      $("#pickMe").textContent = "أنا رقمي أقل"; $("#pickOther").textContent = `${v.names[1 - me]} رقمه أقل`;
+    } else if (v.card.pair) {
       const w = document.createElement("div"); w.className = "pair";
       const x = document.createElement("div"); x.textContent = v.card.pair[0];
       const em = document.createElement("em"); em.textContent = "+";
@@ -242,38 +270,52 @@ function renderCard(v) {
   $("#cAttempt").hidden = v.type !== "rabt";
   $("#cAttempt").textContent = `محاولة ${AR(v.attempt)} من ٣`;
   const answering = v.phase === "answer", mine = v.sub[me], other = 1 - me;
-  $("#ansForm").hidden = !answering || mine;
+  const isNum = v.type === "arqam";
+  $("#ansForm").hidden = !answering || mine || isNum;
+  $("#pickRow").hidden = !answering || !isNum;
+  if (isNum) {
+    $("#pickMe").classList.toggle("picked", v.mypick === String(me));
+    $("#pickOther").classList.toggle("picked", v.mypick === String(1 - me));
+    $("#pickNote").textContent = v.disagree ? "ما اتفقتوا! تناقشوا وغيّروا لين تختارون نفس الشخص" : (v.mypick != null ? `اخترت — بانتظار ${v.names[1 - me]}… (تقدر تغيّر)` : "");
+  }
+
   $("#tWrap").hidden = !answering || !v.remain;
   $("#jokerBtn").hidden = !answering || !v.joker || v.attempt > 1 || v.sub.some(Boolean);
   const st = $("#status"); st.innerHTML = ""; st.hidden = !answering;
   if (answering) {
-    v.names.forEach((n, i) => { const s = document.createElement("span"); s.className = v.sub[i] ? "done" : ""; s.textContent = `${n}${i === me ? " (أنت)" : ""}: ${v.sub[i] ? "كتب ✓" : "يكتب…"}`; st.append(s); });
-    if (!mine) setTimeout(() => { if (document.activeElement !== $("#ansIn")) $("#ansIn").focus(); }, 50);
+    v.names.forEach((n, i) => { const s = document.createElement("span"); s.className = v.sub[i] ? "done" : ""; s.textContent = `${n}${i === me ? " (أنت)" : ""}: ${v.sub[i] ? (isNum ? "اختار ✓" : "كتب ✓") : (isNum ? "يفكر…" : "يكتب…")}`; st.append(s); });
+    if (!mine && !isNum) setTimeout(() => { if (document.activeElement !== $("#ansIn")) $("#ansIn").focus(); }, 50);
   }
   // الكشف
   $("#revealWrap").hidden = answering;
+  $("#cBody").hidden = !answering && isNum;
   if (!answering) {
     const r = $("#reveal"); r.innerHTML = "";
     v.answers.forEach((a, i) => {
       const d = document.createElement("div"), s = document.createElement("small"), bb = document.createElement("b");
       if (!a) d.className = "empty";
-      s.textContent = v.names[i] + (i === me ? " (أنت)" : ""); bb.textContent = a || "ما لحق يكتب";
+      s.textContent = v.names[i] + (i === me ? " (أنت)" : "");
+      if (isNum) { const pick = a === "" || a == null ? "ما اختار" : `اختار: ${a === String(i) ? "أنا" : v.names[+a]}`; s.textContent += " — رقمه"; bb.textContent = `${AR(v.nums[i])}`; const pk = document.createElement("small"); pk.textContent = pick; d.append(s, bb, pk); r.append(d); return; }
+      bb.textContent = a || "ما لحق يكتب";
       d.append(s, bb); r.append(d);
     });
     const o = v.outcome, lastTry = v.type === "rabt" && v.attempt >= 3;
     let verdict = "";
-    if (v.match) verdict = "نفس الكلمة! 🎉 تطلعون طابق";
+    if (isNum) verdict = v.match ? "صح! عرفتوا مين الأقل 🎉 تطلعون طابق" : (v.answers[0] !== v.answers[1] ? "خلص الوقت وما اتفقتوا ✗ تنزلون طابق" : "اتفقتوا بس غلط ✗ تنزلون طابق");
+    else if (v.match) verdict = "نفس الكلمة! 🎉 تطلعون طابق";
     else if (o === "up") verdict = "اتفقتوا إنها صح ✓ تطلعون طابق";
     else if (o === "retry") verdict = (v.answers[0] && v.answers[1]) ? `ما تطابقت.. الحين اربطوا بين كلماتكم: «${v.answers[0]}» و «${v.answers[1]}»` : "ما لحقتوا.. نعيد المحاولة";
     else if (o === "down") verdict = v.type === "rabt" ? "خلصت المحاولات ✗ تنزلون طابق" : "غلط ✗ تنزلون طابق";
-    else verdict = v.type === "rabt" ? "ما تطابقت. هي نفس الكلمة بس مكتوبة غير؟" : "تعتبرونها صح؟ لازم الاثنين يوافقون";
+    else verdict = v.type === "rabt" ? "ما تطابقت. هي نفس الكلمة بس مكتوبة غير؟" : "جبتوها ولا غلطتوا؟ لازم تتفقون";
     $("#verdict").textContent = verdict;
     $("#voteRow").hidden = !!o;
-    $("#voteYes").textContent = v.type === "rabt" ? "نفس الكلمة، احسبوها ✓" : "احسبوها صح ✓";
+    $("#voteYes").textContent = v.type === "rabt" ? "نفس الكلمة، احسبوها ✓" : "جبناها صح ✓";
     $("#voteNo").textContent = v.type === "rabt" ? (lastTry ? "لا، خسرنا الربط ✗" : "لا، نكمل بكلماتنا ↻") : "غلطنا ✗";
-    $("#voteYes").disabled = $("#voteNo").disabled = !!v.votes[me];
+    $("#voteYes").classList.toggle("picked", v.votes[me] === "yes");
+    $("#voteNo").classList.toggle("picked", v.votes[me] === "no");
     $("#nextBtn").hidden = !o;
-    $("#voteNote").textContent = !o && v.votes[me] ? `بانتظار ${v.names[other]}…` : (!o && v.votes[other] ? `${v.names[other]} صوّت، دورك` : "");
+    const dis = !o && v.votes[0] && v.votes[1] && v.votes[0] !== v.votes[1];
+    $("#voteNote").textContent = dis ? "ما اتفقتوا! تناقشوا وغيّروا لين تختارون نفس الشي" : (!o && v.votes[me] ? `بانتظار ${v.names[other]}… (تقدر تغيّر)` : (!o && v.votes[other] ? `${v.names[other]} اختار، دورك` : ""));
   }
 }
 function placeToken() {
@@ -308,6 +350,8 @@ $("#copyLink").onclick = async () => {
 };
 $("#drawBtn").onclick = () => send({ t: "draw" });
 $("#ansForm").addEventListener("submit", e => { e.preventDefault(); const a = clean($("#ansIn").value, 40); if (!a) return; send({ t: "answer", text: a }); });
+$("#pickMe").onclick = () => send({ t: "answer", text: String(me) });
+$("#pickOther").onclick = () => send({ t: "answer", text: String(1 - me) });
 $("#jokerBtn").onclick = () => send({ t: "joker" });
 $("#voteYes").onclick = () => send({ t: "vote", v: "yes" });
 $("#voteNo").onclick = () => send({ t: "vote", v: "no" });

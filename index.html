@@ -8,7 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800;900&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffd84a,#17151c);--ink:light-dark(#141217,#f4f1ea);--paper:light-dark(#fff8dc,#24212b);--card:#141217;--line:light-dark(#141217,#f4f1ea);
---sh:#3d8bff;--ch:#ff5d8f;--rb:#9be84a;--mute:light-dark(#5b5448,#a8a2b4)}
+--sh:#3d8bff;--ch:#ff5d8f;--rb:#9be84a;--ar:#ff9f1c;--mute:light-dark(#5b5448,#a8a2b4)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,"Segoe UI",Tahoma,sans-serif;overflow-x:clip;min-height:100vh}
 button,input,select{font:inherit}
@@ -51,9 +51,9 @@ input,select{width:100%;font-size:16px;padding:10px 12px;border-radius:12px;bord
 .towerwrap{display:grid;gap:6px}
 .cap{text-align:center;font-weight:900;font-size:20px}
 .tower{position:relative;border:3px solid var(--line);border-radius:18px;overflow:hidden;background:var(--paper);display:grid}
-.lvl{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 16px;height:clamp(70px,10vh,92px);border-bottom:2.5px solid var(--line)}
+.lvl{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 16px;height:clamp(54px,7.4vh,74px);border-bottom:2.5px solid var(--line)}
 .lvl:last-of-type{border-bottom:0}
-.lvl .n{font-size:30px;font-weight:900}
+.lvl .n{font-size:26px;font-weight:900}
 .lvl .t{font-weight:800;padding:4px 12px;border-radius:999px;background:var(--c);color:#141217;font-size:15px}
 .lvl.here{background:color-mix(in srgb,var(--c) 28%,var(--paper))}
 .token{position:absolute;inset-inline-start:50%;translate:50% 0;display:flex;transition:top .6s cubic-bezier(.5,1.6,.5,1)}
@@ -96,6 +96,11 @@ input,select{width:100%;font-size:16px;padding:10px 12px;border-radius:12px;bord
 .verdict{font-size:22px;font-weight:900;text-align:center;margin:0}
 .row{display:flex;gap:10px;flex-wrap:wrap}
 .row button{flex:1 1 160px}
+.secret{text-align:center;background:#fff;color:#141217;border-radius:18px;padding:12px;box-shadow:0 5px 0 var(--c)}
+.secret small{display:block;font-weight:700;color:#5b5448}
+.secret b{display:block;font-size:clamp(56px,13vw,84px);font-weight:900;line-height:1}
+.picked{outline:4px solid #fff;outline-offset:3px}
+.picked::after{content:" ✓"}
 .note{font-size:13px;color:#cfc9d8;text-align:center;margin:0}
 @media(max-width:860px){.board{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.towerwrap{grid-column:1/-1;order:-1;max-width:420px;width:100%;justify-self:center}}
 @media(max-width:600px){.board{grid-template-columns:minmax(0,1fr)}.side.left{grid-template-columns:1fr 1fr}.deck{min-height:110px}.deck b{font-size:26px}.reveal{grid-template-columns:1fr}}
@@ -114,7 +119,7 @@ input,select{width:100%;font-size:16px;padding:10px 12px;border-radius:12px;bord
 <section class="screen" id="home">
   <form class="panel" id="homeForm">
     <h2>العبوا سوا، كل واحد من جواله</h2>
-    <p>واحد ينشئ غرفة ويرسل الكود لصاحبه. تبدون من الطابق ٣: الصح يطلعكم والغلط ينزلكم. تعدّون الخامس تفوزون، وتطيحون تحت الأول تخسرون.</p>
+    <p>ادخلوا مكالمة (ديسكورد مثلاً)، واحد ينشئ غرفة ويرسل الكود لصاحبه. تبدون من الطابق ٤: الصح يطلعكم والغلط ينزلكم. تعدّون السابع تفوزون، وتطيحون تحت الأول تخسرون.</p>
     <label class="lbl" for="myName">اسمك</label>
     <input id="myName" maxlength="16" placeholder="اكتب اسمك" autocomplete="off">
     <button type="button" id="createBtn" class="dark">أنشئ غرفة جديدة</button>
@@ -162,6 +167,7 @@ input,select{width:100%;font-size:16px;padding:10px 12px;border-radius:12px;bord
     <section class="side left">
       <div class="deck" data-type="rabt" style="--c:var(--rb)"><b>ربط</b><span data-count="rabt"></span></div>
       <div class="deck" data-type="tashabuh" style="--c:var(--sh)"><b>تشابه</b><span data-count="tashabuh"></span></div>
+      <div class="deck" data-type="arqam" style="--c:var(--ar)"><b>أرقام</b><span data-count="arqam"></span></div>
     </section>
   </div>
 </section>
@@ -177,6 +183,11 @@ input,select{width:100%;font-size:16px;padding:10px 12px;border-radius:12px;bord
       <input id="ansIn" maxlength="40" placeholder="اكتب جوابك بالسر…" autocomplete="off">
       <button type="submit" class="go">أرسل</button>
     </form>
+    <div class="row" id="pickRow">
+      <button class="ok" id="pickMe"></button>
+      <button class="no" id="pickOther"></button>
+    </div>
+    <p class="note" id="pickNote"></p>
     <div class="status" id="status"></div>
     <div id="revealWrap" hidden>
       <div class="reveal" id="reveal"></div>
