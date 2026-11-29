@@ -1,6 +1,12 @@
 /* منطق لعبة سَوا — المضيف يمسك الحالة ويرسلها لصاحبه بعد كل حركة */
+// إذا المتصفح جاب صفحة قديمة من الكاش مع كود جديد، نعيد التحميل بنسخة جديدة مرة وحدة
+if (!document.getElementById("stName")) {
+  let tried = false; try { tried = sessionStorage.getItem("sawa-reload") === "1"; sessionStorage.setItem("sawa-reload", "1"); } catch (e) {}
+  if (!tried) { const q = new URLSearchParams(location.search); q.set("v", Date.now()); location.replace(location.pathname + "?" + q); }
+} else { try { sessionStorage.removeItem("sawa-reload"); } catch (e) {} }
 {
-const $ = s => document.querySelector(s);
+const NOOP = document.createElement("div");
+const $ = s => document.querySelector(s) || NOOP; // عنصر ناقص ما يوقف اللعبة كلها
 const AR = n => String(n).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
 const EN = s => String(s).replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
 const clean = (s, n = 16) => String(s || "").replace(/\s+/g, " ").trim().slice(0, n);
