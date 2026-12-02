@@ -167,7 +167,7 @@ body.onLanding .top{display:none}
 .sec{font-size:clamp(30px,4vw,42px);line-height:1.05;margin:0 0 20px}
 .steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;counter-reset:s}
 .steps li{background:var(--paper);border:2.5px solid var(--line);border-radius:20px;padding:20px;display:grid;gap:6px;counter-increment:s;box-shadow:0 5px 0 var(--line)}
-.steps li::before{content:counter(s,arabic-indic);font-size:40px;font-weight:900;line-height:1}
+.steps li::before{content:counter(s);font-size:40px;font-weight:900;line-height:1}
 .steps b{font-size:20px}.steps span{color:var(--mute)}
 .types{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
 .types div{background:var(--card);color:#fff;border:2.5px solid #000;border-radius:20px;padding:20px;display:grid;gap:8px;align-content:start;box-shadow:0 6px 0 var(--c)}
@@ -237,13 +237,13 @@ body.onLanding .top{display:none}
       <div class="fan">
         <div class="fc" style="--c:var(--rb);--r:-16deg;--x:-62%"><b>ربط</b><span>قهوة + ليل</span></div>
         <div class="fc" style="--c:var(--sh);--r:-5deg;--x:-22%"><b>تشابه</b><span>___ ميلاد</span></div>
-        <div class="fc" style="--c:var(--ar);--r:6deg;--x:18%"><b>أرقام</b><span>رقمك: ١٧</span></div>
+        <div class="fc" style="--c:var(--ar);--r:6deg;--x:18%"><b>أرقام</b><span>رقمك: 17</span></div>
         <div class="fc" style="--c:var(--ch);--r:16deg;--x:58%"><b>تحدي</b><span>أكلة صاحبك؟</span></div>
       </div>
       <div class="mini">
-        <span style="--c:var(--rb)">٧</span><span style="--c:var(--ch)">٦</span><span style="--c:var(--ar)">٥</span>
-        <span class="on" style="--c:var(--sh)">٤ <i>👥</i></span>
-        <span style="--c:var(--ar)">٣</span><span style="--c:var(--ch)">٢</span><span style="--c:var(--rb)">١</span>
+        <span style="--c:var(--rb)">7</span><span style="--c:var(--ch)">6</span><span style="--c:var(--ar)">5</span>
+        <span class="on" style="--c:var(--sh)">4 <i>👥</i></span>
+        <span style="--c:var(--ar)">3</span><span style="--c:var(--ch)">2</span><span style="--c:var(--rb)">1</span>
       </div>
     </div>
   </div>
@@ -262,8 +262,8 @@ body.onLanding .top{display:none}
     <div class="types">
       <div style="--c:var(--sh)"><b>تشابه</b><p>كمّلوا الجملة وكل واحد يكتب كلمة. لازم تطلع نفس الكلمة.</p><em>كورة ___ ؟</em></div>
       <div style="--c:var(--ch)"><b>تحدي</b><p>أسئلة عن بعض. تكتبون، تنكشف الأجوبة، وتقررون مع بعض.</p><em>وش أكلة صاحبك المفضلة؟</em></div>
-      <div style="--c:var(--rb)"><b>ربط</b><p>كلمتين عشوائية، اكتبوا كلمة تجمعهم. اختلفتوا؟ كلماتكم تصير الجديدة — ٣ محاولات.</p><em>بحر + ثلج</em></div>
-      <div style="--c:var(--ar)"><b>أرقام</b><p>كل واحد معه رقم سري من ١ إلى ٥٠. اقنعوا بعض بدون أرقام: مين رقمه أقل؟</p><em>١٧ أو ٤٢؟</em></div>
+      <div style="--c:var(--rb)"><b>ربط</b><p>كلمتين عشوائية، اكتبوا كلمة تجمعهم. اختلفتوا؟ كلماتكم تصير الجديدة — 3 محاولات.</p><em>بحر + ثلج</em></div>
+      <div style="--c:var(--ar)"><b>أرقام</b><p>كل واحد معه رقم سري من 1 إلى 50. اقنعوا بعض بدون أرقام: مين رقمه أقل؟</p><em>17 أو 42؟</em></div>
     </div>
   </div>
 
@@ -276,17 +276,17 @@ body.onLanding .top{display:none}
 <!-- التسجيل -->
 <section class="screen" id="home" hidden>
   <div class="panel">
-    <!-- ١: الاسم -->
+    <!-- 1: الاسم -->
     <form id="stName" class="stage">
-      <p class="stepn">الخطوة ١ من ٢</p>
+      <p class="stepn">الخطوة 1 من 2</p>
       <h2>وش اسمك؟</h2>
       <input id="myName" maxlength="16" placeholder="اكتب اسمك" autocomplete="off">
       <button type="submit" class="dark">التالي</button>
       <button type="button" class="link" id="backLanding">رجوع</button>
     </form>
-    <!-- ٢: وش تبي تسوي -->
+    <!-- 2: وش تبي تسوي -->
     <div id="stMode" class="stage" hidden>
-      <p class="stepn">الخطوة ٢ من ٢</p>
+      <p class="stepn">الخطوة 2 من 2</p>
       <h2 id="hiName"></h2>
       <p>اختار واحد بس — المضيف ينشئ الغرفة، وصاحبه يدخل بالكود.</p>
       <div class="tiles">
@@ -299,12 +299,12 @@ body.onLanding .top{display:none}
       </div>
       <button type="button" class="link" id="backName">تغيير الاسم</button>
     </div>
-    <!-- ٣: الدخول بكود -->
+    <!-- 3: الدخول بكود -->
     <form id="stJoin" class="stage" hidden>
       <p class="stepn">دخول غرفة صاحبك</p>
       <h2>اكتب كود الغرفة</h2>
-      <p>الكود ٤ أرقام، تلقاه عند صاحبك تحت «كود الغرفة».</p>
-      <input id="joinCode" class="codein" inputmode="numeric" maxlength="4" placeholder="٠٠٠٠" autocomplete="off" aria-label="كود الغرفة">
+      <p>الكود 4 أرقام، تلقاه عند صاحبك تحت «كود الغرفة».</p>
+      <input id="joinCode" class="codein" inputmode="numeric" maxlength="4" placeholder="0000" autocomplete="off" aria-label="كود الغرفة">
       <button type="submit" class="pink" id="joinBtn">ادخل الغرفة</button>
       <button type="button" class="link" id="backMode">رجوع</button>
     </form>
@@ -344,7 +344,7 @@ body.onLanding .top{display:none}
       </div>
       <div class="deck" data-type="rabt" style="--c:var(--rb)">
         <div class="stack"><i></i><div class="card"><span class="gl">+</span><b>ربط</b></div></div>
-        <div class="info"><div class="ih"><b>ربط</b><em class="now">دوركم</em></div><p>كلمة تجمع كلمتين — ٣ محاولات</p><small><span class="floors"></span><span class="dot" data-count="rabt"></span></small></div>
+        <div class="info"><div class="ih"><b>ربط</b><em class="now">دوركم</em></div><p>كلمة تجمع كلمتين — 3 محاولات</p><small><span class="floors"></span><span class="dot" data-count="rabt"></span></small></div>
       </div>
     </section>
   </div>
@@ -414,8 +414,8 @@ body.onLanding .top{display:none}
 </div>
 
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="cards.js?v=6"></script>
-<script src="net.js?v=6"></script>
-<script src="game.js?v=6"></script>
+<script src="cards.js?v=7"></script>
+<script src="net.js?v=7"></script>
+<script src="game.js?v=7"></script>
 </body>
 </html>

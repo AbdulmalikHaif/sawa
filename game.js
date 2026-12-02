@@ -7,7 +7,7 @@ if (!document.getElementById("stName")) {
 {
 const NOOP = document.createElement("div");
 const $ = s => document.querySelector(s) || NOOP; // عنصر ناقص ما يوقف اللعبة كلها
-const AR = n => String(n).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
+const AR = n => String(n); // أرقام عربية 0-9
 const EN = s => String(s).replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
 const clean = (s, n = 16) => String(s || "").replace(/\s+/g, " ").trim().slice(0, n);
 
@@ -16,8 +16,8 @@ const TOP = 7, START = 4, MAXNUM = 50;
 const TYPES = {
   tashabuh: { name: "تشابه", c: "var(--sh)", rule: "كمّلوا الجملة. كل واحد يكتب كلمة — لازم تطلع نفس الكلمة." },
   tahaddi:  { name: "تحدي",  c: "var(--ch)", rule: "كل واحد يكتب جوابه، وبعدها تشوفون إذا جبتوها." },
-  arqam:    { name: "أرقام", c: "var(--ar)", rule: "كل واحد معه رقم سري من ١ إلى ٥٠. تكلموا وأقنعوا بعض بدون ما تقولون أرقامكم، وبعدها اختاروا مين رقمه أقل — لازم تتفقون وتصيبون." },
-  rabt:     { name: "ربط",   c: "var(--rb)", rule: "اكتبوا كلمة وحدة تربط الكلمتين. إذا اختلفتوا، كلماتكم تصير هي الجديدة — عندكم ٣ محاولات." }
+  arqam:    { name: "أرقام", c: "var(--ar)", rule: "كل واحد معه رقم سري من 1 إلى 50. تكلموا وأقنعوا بعض بدون ما تقولون أرقامكم، وبعدها اختاروا مين رقمه أقل — لازم تتفقون وتصيبون." },
+  rabt:     { name: "ربط",   c: "var(--rb)", rule: "اكتبوا كلمة وحدة تربط الكلمتين. إذا اختلفتوا، كلماتكم تصير هي الجديدة — عندكم 3 محاولات." }
 };
 const TIMERS = [0, 15, 30, 45, 60];
 const timerLabel = t => t ? `${AR(t)} ثانية` : "بدون موقت";
@@ -42,7 +42,7 @@ const piles = {};
 function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function pull(t) { if (!piles[t] || !piles[t].length) piles[t] = shuffle(CARDS[t] || []); return piles[t].pop(); }
 
-// بطاقات الأرقام: ١–٥٠، كل واحد ياخذ رقم، وبعد المرحلة ترجع للكومة وتنخلط
+// بطاقات الأرقام: 1–50، كل واحد ياخذ رقم، وبعد المرحلة ترجع للكومة وتنخلط
 let numPool = shuffle(Array.from({ length: MAXNUM }, (_, i) => i + 1));
 function takeNums() { if (numPool.length < 2) numPool = shuffle(Array.from({ length: MAXNUM }, (_, i) => i + 1)); return [numPool.pop(), numPool.pop()]; }
 function returnNums() { if (S.nums) { numPool.push(...S.nums); numPool = shuffle(numPool); S.nums = null; } }
@@ -71,7 +71,7 @@ function drawCard() {
 function reveal() {
   clearTimeout(hostTimer); S.phase = "reveal"; S.deadline = 0;
   const [a, b] = S.answers, empty = !a || !b;
-  if (S.type === "arqam") { // الجواب = رقم اللاعب اللي اختاروه (٠ أو ١)
+  if (S.type === "arqam") { // الجواب = رقم اللاعب اللي اختاروه (0 أو 1)
     const low = S.nums[0] < S.nums[1] ? "0" : "1";
     S.match = !empty && a === b && a === low; S.outcome = S.match ? "up" : "down"; return;
   }
@@ -100,7 +100,7 @@ function act(p, a) {
   if (!S || !a) return;
   switch (a.t) {
     case "ping": if (!S.online[p]) { S.online[p] = true; break; } return;
-    case "hello": S.names[p] = clean(a.name) || (p ? "اللاعب ٢" : "اللاعب ١"); S.online[p] = true; if (S.phase === "lobby") { resetGame(); S.phase = "ready"; } break;
+    case "hello": S.names[p] = clean(a.name) || (p ? "اللاعب 2" : "اللاعب 1"); S.online[p] = true; if (S.phase === "lobby") { resetGame(); S.phase = "ready"; } break;
     case "timer": S.timer = TIMERS.includes(+a.v) ? +a.v : 0; break;
     case "draw": if (S.phase !== "ready") return; drawCard(); break;
     case "answer":
@@ -161,7 +161,7 @@ function createRoom(tries = 0) {
 function joinRoom() {
   const name = clean($("#myName").value), c = EN($("#joinCode").value).replace(/\D/g, "");
   if (!name) return homeErr("اكتب اسمك أول");
-  if (c.length !== 4) return homeErr("الكود ٤ أرقام");
+  if (c.length !== 4) return homeErr("الكود 4 أرقام");
   if (!window.Peer) return homeErr("ما قدرنا نحمّل مكتبة الاتصال — تأكد من النت");
   saveName(name); homeErr("جاري الدخول…", true);
   code = c; role = "guest"; me = 1;
@@ -220,7 +220,7 @@ function render(v) {
   document.querySelectorAll(".lvl").forEach(r => r.classList.toggle("here", +r.dataset.l === v.lvl));
   placeToken();
   document.querySelectorAll(".deck").forEach(d => d.classList.toggle("on", d.dataset.type === LEVELS[v.lvl]));
-  document.querySelectorAll("[data-count]").forEach(s => s.textContent = s.dataset.count === "arqam" ? "من ١ إلى ٥٠" : AR(v.counts[s.dataset.count] || 0) + " بطاقة");
+  document.querySelectorAll("[data-count]").forEach(s => s.textContent = s.dataset.count === "arqam" ? "من 1 إلى 50" : AR(v.counts[s.dataset.count] || 0) + " بطاقة");
   whoList($("#gameWho"), v);
   $("#log").textContent = v.log || "";
   $("#msgTitle").textContent = `بدء ${t.name}؟`;
@@ -271,7 +271,7 @@ function renderCard(v) {
     $("#cardV").classList.add("show");
   }
   $("#cAttempt").hidden = v.type !== "rabt";
-  $("#cAttempt").textContent = `محاولة ${AR(v.attempt)} من ٣`;
+  $("#cAttempt").textContent = `محاولة ${AR(v.attempt)} من 3`;
   const answering = v.phase === "answer", mine = v.sub[me], other = 1 - me;
   const isNum = v.type === "arqam";
   $("#ansForm").hidden = !answering || mine || isNum;
@@ -326,7 +326,7 @@ function placeToken() {
   const row = document.querySelector(`.lvl[data-l="${V.lvl}"]`), tok = $("#tok");
   if (row && tok) tok.style.top = (row.offsetTop + row.offsetHeight / 2 - 17) + "px";
 }
-// نبض كل ٣ ثواني عشان نعرف إذا أحد طلع
+// نبض كل 3 ثواني عشان نعرف إذا أحد طلع
 setInterval(() => {
   if (!net || !V) return;
   net.send({ t: "ping" });
