@@ -7,8 +7,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800;900&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffd84a,#17151c);--ink:light-dark(#141217,#f4f1ea);--paper:light-dark(#fff8dc,#24212b);--card:#141217;--line:light-dark(#141217,#f4f1ea);
+:root{color-scheme:light;--bg:light-dark(#ffd84a,#17151c);--ink:light-dark(#141217,#f4f1ea);--paper:light-dark(#fff8dc,#24212b);--card:#141217;--line:light-dark(#141217,#f4f1ea);
 --sh:#3d8bff;--ch:#ff5d8f;--rb:#9be84a;--ar:#ff9f1c;--mute:light-dark(#5b5448,#a8a2b4)}
+:root[data-theme=dark]{color-scheme:dark}
+:root[data-theme=dark] .stack .card,:root[data-theme=dark] .big,:root[data-theme=dark] .types div,:root[data-theme=dark] .fc{border-color:#4a4552}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,"Segoe UI",Tahoma,sans-serif;overflow-x:clip;min-height:100vh}
 button,input,select{font:inherit}
@@ -118,6 +120,27 @@ input,select{width:100%;font-size:16px;padding:10px 12px;border-radius:12px;bord
 .picked{outline:4px solid #fff;outline-offset:3px}
 .picked::after{content:" ✓"}
 .note{font-size:13px;color:#cfc9d8;text-align:center;margin:0}
+/* الهيدر وقت اللعب: الأزرار يمين، كود الغرفة بالنص */
+body.inGame .top{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center}
+body.inGame .top .logo{display:none}
+.top nav{justify-self:start}
+.pill{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:4px 18px;border-radius:999px;background:var(--paper);box-shadow:0 3px 0 var(--line)}
+.pill small{font-weight:600;color:var(--mute);font-size:13px}
+.pill b{font-size:22px;font-weight:900;letter-spacing:.12em;direction:ltr}
+.pill span{font-size:16px;color:var(--mute)}
+.side{align-content:start}
+.drawBtn{font-size:18px;min-height:54px}
+.players{margin-top:12px;padding:14px 4px 0;border-top:2.5px dashed color-mix(in srgb,var(--line) 35%,transparent)}
+.waitDots::after{content:"";animation:dots 1.4s steps(4) infinite}
+@keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+.switch{display:flex;align-items:center;gap:12px;cursor:pointer;min-height:44px}
+.switch input{position:absolute;opacity:0;width:1px;height:1px}
+.knob{width:52px;height:30px;border-radius:99px;background:color-mix(in srgb,var(--ink) 20%,var(--paper));border:2.5px solid var(--line);position:relative;flex:none;transition:background .2s}
+.knob::after{content:"";position:absolute;top:2px;right:2px;width:21px;height:21px;border-radius:50%;background:var(--ink);transition:transform .2s}
+.switch input:checked+.knob{background:var(--sh)}
+.switch input:checked+.knob::after{transform:translateX(-22px)}
+.switch input:focus-visible+.knob{outline:3px solid var(--sh);outline-offset:2px}
+@media(max-width:600px){.pill b{font-size:18px}.pill small{display:none}body.inGame .top{grid-template-columns:auto auto;justify-content:space-between}}
 /* ---- الصفحة الرئيسية ---- */
 body.onLanding .top{display:none}
 .hero{max-width:1240px;margin:auto;padding:clamp(28px,6vw,72px) max(4vw,16px) clamp(24px,4vw,48px);display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
@@ -175,11 +198,12 @@ body.onLanding .top{display:none}
 </head>
 <body class="onLanding">
 <header class="top">
-  <h1 class="logo">سَوا <small>كم تعرفون بعض؟ اطلعوا البرج مع بعض</small></h1>
-  <nav>
-    <button id="openSet" hidden>الإعدادات ⚙</button>
-    <button id="leave" hidden>طلوع</button>
+  <nav id="topNav" hidden>
+    <button id="leave">خروج</button>
+    <button id="openSet">الإعدادات ⚙</button>
   </nav>
+  <button id="roomPill" class="pill" hidden title="انسخ رابط الدعوة"><small>الغرفة</small> <b id="roomCode"></b> <span id="pillHint">⧉</span></button>
+  <h1 class="logo">سَوا <small>كم تعرفون بعض؟ اطلعوا البرج مع بعض</small></h1>
 </header>
 
 <!-- البداية -->
@@ -273,20 +297,6 @@ body.onLanding .top{display:none}
   </div>
 </section>
 
-<!-- الانتظار -->
-<section class="screen" id="lobby" hidden>
-  <div class="panel">
-    <p style="text-align:center">كود الغرفة</p>
-    <div class="code" id="lobbyCode"></div>
-    <button id="copyLink">انسخ رابط الدعوة</button>
-    <div class="who" id="lobbyWho"></div>
-    <label class="lbl" for="timerSel">الموقت لكل بطاقة</label>
-    <select id="timerSel"></select>
-    <button id="startBtn" class="dark">ابدأوا اللعب</button>
-    <p id="lobbyNote" style="text-align:center"></p>
-  </div>
-</section>
-
 <!-- اللعب -->
 <section class="screen" id="game" hidden>
   <div class="board">
@@ -294,9 +304,9 @@ body.onLanding .top{display:none}
       <div class="msg">
         <h2 id="msgTitle"></h2>
         <p id="msgText"></p>
-        <button id="drawBtn" class="dark">نعم، اسحبوا البطاقة</button>
       </div>
-      <div class="who" id="gameWho"></div>
+      <button id="drawBtn" class="dark drawBtn">نعم، اسحبوا البطاقة</button>
+      <div class="who players" id="gameWho"></div>
     </section>
     <section class="towerwrap" aria-label="البرج">
       <div class="cap">🏆 فوز</div>
@@ -372,7 +382,9 @@ body.onLanding .top{display:none}
     <h3>الإعدادات</h3>
     <label class="lbl" for="timerSel2">الموقت لكل بطاقة</label>
     <select id="timerSel2"></select>
-    <p>التغيير يوصل لصاحبك ويبدأ من البطاقة الجاية.</p>
+    <p>الموقت مشترك بينكم: التغيير يوصل لصاحبك ويبدأ من البطاقة الجاية.</p>
+    <label class="switch"><input type="checkbox" id="darkTgl"><span class="knob"></span><b>الوضع الليلي 🌙</b></label>
+    <button id="copyLink">انسخ رابط الدعوة</button>
     <button id="closeSet" class="dark">تم</button>
   </div>
 </div>
@@ -387,8 +399,8 @@ body.onLanding .top{display:none}
 </div>
 
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="cards.js?v=4"></script>
-<script src="net.js?v=4"></script>
-<script src="game.js?v=4"></script>
+<script src="cards.js?v=5"></script>
+<script src="net.js?v=5"></script>
+<script src="game.js?v=5"></script>
 </body>
 </html>

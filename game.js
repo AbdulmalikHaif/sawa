@@ -100,9 +100,8 @@ function act(p, a) {
   if (!S || !a) return;
   switch (a.t) {
     case "ping": if (!S.online[p]) { S.online[p] = true; break; } return;
-    case "hello": S.names[p] = clean(a.name) || (p ? "اللاعب ٢" : "اللاعب ١"); S.online[p] = true; break;
+    case "hello": S.names[p] = clean(a.name) || (p ? "اللاعب ٢" : "اللاعب ١"); S.online[p] = true; if (S.phase === "lobby") { resetGame(); S.phase = "ready"; } break;
     case "timer": S.timer = TIMERS.includes(+a.v) ? +a.v : 0; break;
-    case "start": if (p !== 0 || !S.online[1] || S.phase !== "lobby") return; resetGame(); S.phase = "ready"; break;
     case "draw": if (S.phase !== "ready") return; drawCard(); break;
     case "answer":
       if (S.phase !== "answer") return;
@@ -183,7 +182,7 @@ function alertBox(t, x) { $("#alertTitle").textContent = t; $("#alertText").text
 function leave() { try { net && net.close(); } catch (e) {} location.href = location.pathname + location.search.replace(/([?&])room=\d+&?/, "$1").replace(/[?&]$/, ""); }
 
 /* ================= الرسم ================= */
-function show(id) { ["landing", "home", "lobby", "game"].forEach(s => $("#" + s).hidden = s !== id); document.body.classList.toggle("onLanding", id === "landing"); }
+function show(id) { ["landing", "home", "game"].forEach(s => $("#" + s).hidden = s !== id); document.body.classList.toggle("onLanding", id === "landing"); document.body.classList.toggle("inGame", id === "game"); }
 function whoList(el, v) {
   el.innerHTML = "";
   v.names.forEach((n, i) => {
@@ -201,15 +200,9 @@ function fillTimers(sel, val) {
 function render(v) {
   V = v;
   if (v.remain) localDeadline = Date.now() + v.remain; else localDeadline = 0;
-  $("#openSet").hidden = $("#leave").hidden = false;
-  fillTimers($("#timerSel"), v.timer); fillTimers($("#timerSel2"), v.timer);
+  $("#topNav").hidden = false; $("#roomPill").hidden = false; $("#roomCode").textContent = code;
+  fillTimers($("#timerSel2"), v.timer);
 
-  if (v.phase === "lobby") {
-    show("lobby"); $("#lobbyCode").textContent = code; whoList($("#lobbyWho"), v);
-    $("#startBtn").hidden = me !== 0; $("#startBtn").disabled = !v.online[1];
-    $("#lobbyNote").textContent = me === 0 ? (v.online[1] ? "صاحبك جاهز!" : "أرسل الكود أو الرابط لصاحبك") : "بانتظار المضيف يبدأ اللعبة…";
-    return;
-  }
   show("game");
   const t = TYPES[LEVELS[v.lvl]];
   // البرج
@@ -233,7 +226,11 @@ function render(v) {
   $("#msgTitle").textContent = `بدء ${t.name}؟`;
   $("#msgText").textContent = `أنتم في الطابق ${AR(v.lvl)}. ${t.rule}`;
   $("#drawBtn").disabled = v.phase !== "ready" || !v.online[0] || !v.online[1];
-  if (!v.online[1 - me]) $("#msgText").textContent = "صاحبك انقطع… أول ما يرجع بنفس الكود تكملون.";
+  $("#msgTitle").classList.remove("waitDots");
+  if (v.phase === "lobby") {
+    $("#msgTitle").textContent = "بانتظار صاحبك"; $("#msgTitle").classList.add("waitDots");
+    $("#msgText").textContent = `أرسل له كود الغرفة ${code} أو انسخ الرابط من الكود فوق. أول ما يدخل تقدرون تبدون.`;
+  } else if (!v.online[1 - me]) $("#msgText").textContent = "صاحبك انقطع… أول ما يرجع بنفس الكود تكملون.";
 
   // البطاقة
   if (v.phase === "answer" || v.phase === "reveal") renderCard(v); else { $("#cardV").classList.remove("show"); lastCardKey = ""; }
@@ -362,11 +359,18 @@ $("#tileJoin").onclick = () => stage("stJoin");
 $("#backName").onclick = () => stage("stName");
 $("#backMode").onclick = () => stage("stMode");
 $("#stJoin").addEventListener("submit", e => { e.preventDefault(); joinRoom(); });
-$("#startBtn").onclick = () => send({ t: "start" });
-$("#timerSel").onchange = e => send({ t: "timer", v: +e.target.value });
 $("#timerSel2").onchange = e => send({ t: "timer", v: +e.target.value });
+function inviteUrl() { const q = new URLSearchParams(location.search); q.delete("v"); q.set("room", code); return location.origin + location.pathname + "?" + q; }
+$("#roomPill").onclick = async () => {
+  try { await navigator.clipboard.writeText(inviteUrl()); $("#pillHint").textContent = "انسخ ✓"; } catch (e) { $("#pillHint").textContent = code; }
+  setTimeout(() => $("#pillHint").textContent = "⧉", 1800);
+};
+// الوضع الليلي (يتذكره المتصفح)
+function setTheme(dark) { document.documentElement.dataset.theme = dark ? "dark" : "light"; $("#darkTgl").checked = dark; try { localStorage.setItem("sawa-theme", dark ? "dark" : "light"); } catch (e) {} }
+$("#darkTgl").onchange = e => setTheme(e.target.checked);
+try { setTheme(localStorage.getItem("sawa-theme") === "dark"); } catch (e) {}
 $("#copyLink").onclick = async () => {
-  const url = location.origin + location.pathname + "?room=" + code + location.search.replace(/^\?/, "&").replace(/&?room=\d+/, "");
+  const url = inviteUrl();
   try { await navigator.clipboard.writeText(url); $("#copyLink").textContent = "انسخ ✓"; } catch (e) { $("#copyLink").textContent = url; }
 };
 $("#drawBtn").onclick = () => send({ t: "draw" });
@@ -392,5 +396,5 @@ addEventListener("beforeunload", () => { try { net && net.close(); } catch (e) {
 
 try { $("#myName").value = localStorage.getItem("sawa-name") || ""; } catch (e) {}
 if (qRoom.length === 4) $("#inviteNote").hidden = false;
-$("#openSet").hidden = $("#leave").hidden = true;
+
 }
