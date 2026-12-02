@@ -41,10 +41,26 @@ input,select{width:100%;font-size:16px;padding:10px 12px;border-radius:12px;bord
 /* board */
 .board{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px) minmax(0,1fr);gap:clamp(16px,3vw,40px);align-items:start}
 .side{display:grid;gap:18px}
-.deck{background:var(--card);color:#fff;border-radius:20px;min-height:150px;padding:18px 20px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:6px 6px 0 #00000040,12px 12px 0 #00000022;border:2.5px solid #000;opacity:.5;filter:saturate(.5);transition:opacity .3s,transform .3s}
-.deck b{font-size:34px;font-weight:900;line-height:1.05;color:var(--c)}
-.deck span{font-size:14px;color:#cfc9d8}
-.deck.on{opacity:1;filter:none;transform:rotate(-2deg) scale(1.03);outline:4px solid var(--c);outline-offset:4px}
+/* أكوام البطاقات: كومة + لوحة معلومات جنبها (الجوال: الكومة بس) */
+.decks{display:grid;gap:20px;align-content:start}
+.deck{display:flex;direction:ltr;align-items:center}
+.deck:not(.on) .card{color:#8d8797;box-shadow:none}
+.deck:not(.on) .info{opacity:.6}
+.info small{display:flex;gap:6px;flex-wrap:wrap}.info small .dot::before{content:"|";margin-inline-end:6px;opacity:.5}
+.stack{position:relative;width:76px;height:104px;flex:none;z-index:2;transition:transform .35s cubic-bezier(.4,1.6,.5,1)}
+.stack i{position:absolute;inset:0;border-radius:12px;background:var(--paper);border:2.5px solid var(--line);transform:translate(-7px,-3px) rotate(-9deg)}
+.stack .card{position:absolute;inset:0;border-radius:12px;background:var(--card);border:2.5px solid #000;display:grid;place-content:center;justify-items:center;gap:2px;color:var(--c);box-shadow:0 4px 0 #00000040}
+.card .gl{font-size:30px;font-weight:900;line-height:1}
+.card b{font-size:15px;font-weight:900}
+.info{direction:rtl;flex:1;margin-left:-28px;padding:12px 16px 12px 14px;padding-left:40px;min-height:88px;border-radius:22px;background:color-mix(in srgb,var(--ink) 9%,var(--paper));border:2.5px solid transparent;display:grid;align-content:center;gap:2px;transition:background .3s,border-color .3s}
+.ih{display:flex;align-items:center;gap:8px}
+.info b{font-size:20px;font-weight:900}
+.info p{margin:0;font-size:14px;color:var(--mute);line-height:1.4}
+.info small{font-size:13px;font-weight:600;color:var(--mute)}
+.now{display:none;font-style:normal;font-size:12px;font-weight:800;background:var(--c);color:#141217;border-radius:99px;padding:1px 10px}
+.deck.on .stack{transform:rotate(-5deg) translateY(-5px)}
+.deck.on .info{background:color-mix(in srgb,var(--c) 26%,var(--paper));border-color:var(--line)}
+.deck.on .now{display:inline-block}
 .msg{background:var(--paper);border:2.5px solid var(--line);border-radius:20px;padding:18px;display:grid;gap:12px;box-shadow:0 5px 0 var(--line)}
 .msg h2{margin:0;font-size:24px;line-height:1.2}
 .msg p{margin:0;color:var(--mute);font-size:15px}
@@ -154,7 +170,7 @@ body.onLanding .top{display:none}
 @media(max-width:600px){.fan{transform:scale(.8);transform-origin:50% 0}.heroArt{min-height:340px}.mini{margin-top:150px}.types{grid-template-columns:1fr}.tiles{grid-template-columns:1fr}.tile{min-height:130px}.fc{width:40%}}
 @media(max-width:860px){.cta{width:100%;max-width:360px}}
 @media(max-width:860px){.board{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.towerwrap{grid-column:1/-1;order:-1;max-width:420px;width:100%;justify-self:center}}
-@media(max-width:600px){.board{grid-template-columns:minmax(0,1fr)}.side.left{grid-template-columns:1fr 1fr}.deck{min-height:110px}.deck b{font-size:26px}.reveal{grid-template-columns:1fr}}
+@media(max-width:600px){.board{grid-template-columns:minmax(0,1fr)}.decks{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;order:-1}.deck{justify-content:center}.info{display:none}.stack{width:min(70px,19vw);height:calc(min(70px,19vw)*1.37)}.card .gl{font-size:24px}.card b{font-size:13px}.reveal{grid-template-columns:1fr}}
 </style>
 </head>
 <body class="onLanding">
@@ -275,7 +291,6 @@ body.onLanding .top{display:none}
 <section class="screen" id="game" hidden>
   <div class="board">
     <section class="side">
-      <div class="deck" data-type="tahaddi" style="--c:var(--ch)"><b>تحدي</b><span data-count="tahaddi"></span></div>
       <div class="msg">
         <h2 id="msgTitle"></h2>
         <p id="msgText"></p>
@@ -289,10 +304,23 @@ body.onLanding .top{display:none}
       <div class="cap">💀 خسارة</div>
       <div class="log" id="log"></div>
     </section>
-    <section class="side left">
-      <div class="deck" data-type="rabt" style="--c:var(--rb)"><b>ربط</b><span data-count="rabt"></span></div>
-      <div class="deck" data-type="tashabuh" style="--c:var(--sh)"><b>تشابه</b><span data-count="tashabuh"></span></div>
-      <div class="deck" data-type="arqam" style="--c:var(--ar)"><b>أرقام</b><span data-count="arqam"></span></div>
+    <section class="decks" aria-label="البطاقات">
+      <div class="deck" data-type="tashabuh" style="--c:var(--sh)">
+        <div class="stack"><i></i><div class="card"><span class="gl">=</span><b>تشابه</b></div></div>
+        <div class="info"><div class="ih"><b>تشابه</b><em class="now">دوركم</em></div><p>كمّلوا الجملة — لازم نفس الكلمة</p><small><span class="floors"></span><span class="dot" data-count="tashabuh"></span></small></div>
+      </div>
+      <div class="deck" data-type="arqam" style="--c:var(--ar)">
+        <div class="stack"><i></i><div class="card"><span class="gl">#</span><b>أرقام</b></div></div>
+        <div class="info"><div class="ih"><b>أرقام</b><em class="now">دوركم</em></div><p>رقم سري لكل واحد: مين الأقل؟</p><small><span class="floors"></span><span class="dot" data-count="arqam"></span></small></div>
+      </div>
+      <div class="deck" data-type="tahaddi" style="--c:var(--ch)">
+        <div class="stack"><i></i><div class="card"><span class="gl">!</span><b>تحدي</b></div></div>
+        <div class="info"><div class="ih"><b>تحدي</b><em class="now">دوركم</em></div><p>أسئلة عن بعض وتقررون مع بعض</p><small><span class="floors"></span><span class="dot" data-count="tahaddi"></span></small></div>
+      </div>
+      <div class="deck" data-type="rabt" style="--c:var(--rb)">
+        <div class="stack"><i></i><div class="card"><span class="gl">+</span><b>ربط</b></div></div>
+        <div class="info"><div class="ih"><b>ربط</b><em class="now">دوركم</em></div><p>كلمة تجمع كلمتين — ٣ محاولات</p><small><span class="floors"></span><span class="dot" data-count="rabt"></span></small></div>
+      </div>
     </section>
   </div>
 </section>
@@ -359,8 +387,8 @@ body.onLanding .top{display:none}
 </div>
 
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="cards.js?v=3"></script>
-<script src="net.js?v=3"></script>
-<script src="game.js?v=3"></script>
+<script src="cards.js?v=4"></script>
+<script src="net.js?v=4"></script>
+<script src="game.js?v=4"></script>
 </body>
 </html>

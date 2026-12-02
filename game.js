@@ -227,7 +227,7 @@ function render(v) {
   document.querySelectorAll(".lvl").forEach(r => r.classList.toggle("here", +r.dataset.l === v.lvl));
   placeToken();
   document.querySelectorAll(".deck").forEach(d => d.classList.toggle("on", d.dataset.type === LEVELS[v.lvl]));
-  document.querySelectorAll("[data-count]").forEach(s => s.textContent = s.dataset.count === "arqam" ? "أرقام من ١ إلى ٥٠" : AR(v.counts[s.dataset.count] || 0) + " بطاقة");
+  document.querySelectorAll("[data-count]").forEach(s => s.textContent = s.dataset.count === "arqam" ? "من ١ إلى ٥٠" : AR(v.counts[s.dataset.count] || 0) + " بطاقة");
   whoList($("#gameWho"), v);
   $("#log").textContent = v.log || "";
   $("#msgTitle").textContent = `بدء ${t.name}؟`;
@@ -383,6 +383,11 @@ $("#closeSet").onclick = () => $("#setV").classList.remove("show");
 $("#leave").onclick = leave;
 $("#alertBtn").onclick = leave;
 addEventListener("resize", placeToken);
+// الطوابق اللي يجي فيها كل نوع (من LEVELS)
+document.querySelectorAll(".deck").forEach(d => {
+  const fl = Object.keys(LEVELS).filter(l => LEVELS[l] === d.dataset.type).map(AR);
+  const f = d.querySelector(".floors"); if (f) f.textContent = fl.length > 1 ? `الطابقين ${fl.join(" و ")}` : `الطابق ${fl[0] || "—"}`;
+});
 addEventListener("beforeunload", () => { try { net && net.close(); } catch (e) {} });
 
 try { $("#myName").value = localStorage.getItem("sawa-name") || ""; } catch (e) {}
