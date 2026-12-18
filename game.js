@@ -16,7 +16,7 @@ const TOP = 7, START = 4, MAXNUM = 50;
 const TYPES = {
   tashabuh: { name: "تشابه", c: "var(--sh)", rule: "كمّلوا الجملة. كل واحد يكتب كلمة — لازم تطلع نفس الكلمة." },
   tahaddi:  { name: "تحدي",  c: "var(--ch)", rule: "كل واحد يكتب جوابه، وبعدها تشوفون إذا جبتوها." },
-  arqam:    { name: "أرقام", c: "var(--ar)", rule: "كل واحد معه رقم سري من 1 إلى 50. تكلموا وأقنعوا بعض بدون ما تقولون أرقامكم، وبعدها اختاروا مين رقمه أقل — لازم تتفقون وتصيبون." },
+  arqam:    { name: "أرقام", c: "var(--ar)", rule: "كل واحد معه رقم سري من 1 إلى 50. تكلموا وأقنعوا بعض بدون ما تقولون أرقامكم، وبعدها كل واحد يختار مرة وحدة مين رقمه أقل. إذا اختلفتوا أو غلطتوا تنزلون." },
   rabt:     { name: "ربط",   c: "var(--rb)", rule: "اكتبوا كلمة وحدة تربط الكلمتين. إذا اختلفتوا، كلماتكم تصير هي الجديدة — عندكم 3 محاولات." }
 };
 const TIMERS = [0, 15, 30, 45, 60];
@@ -105,10 +105,10 @@ function act(p, a) {
     case "draw": if (S.phase !== "ready") return; drawCard(); break;
     case "answer":
       if (S.phase !== "answer") return;
-      if (S.type === "arqam") { // الاختيار يتغير لين يتفقون
-        if (!["0", "1"].includes(String(a.text))) return;
+      if (S.type === "arqam") { // اختيار واحد بس — اللعبة تعرف الأرقام فتحكم هي: اختلفتوا أو غلطتوا = نزول
+        if (S.answers[p] != null || !["0", "1"].includes(String(a.text))) return;
         S.answers[p] = String(a.text);
-        if (S.answers[0] != null && S.answers[0] === S.answers[1]) reveal();
+        if (S.answers[0] != null && S.answers[1] != null) reveal();
         break;
       }
       if (S.answers[p] != null) return;
@@ -275,11 +275,11 @@ function renderCard(v) {
   const answering = v.phase === "answer", mine = v.sub[me], other = 1 - me;
   const isNum = v.type === "arqam";
   $("#ansForm").hidden = !answering || mine || isNum;
-  $("#pickRow").hidden = !answering || !isNum;
+  $("#pickRow").hidden = !answering || !isNum || mine;
   if (isNum) {
     $("#pickMe").classList.toggle("picked", v.mypick === String(me));
     $("#pickOther").classList.toggle("picked", v.mypick === String(1 - me));
-    $("#pickNote").textContent = v.disagree ? "ما اتفقتوا! تناقشوا وغيّروا لين تختارون نفس الشخص" : (v.mypick != null ? `اخترت — بانتظار ${v.names[1 - me]}… (تقدر تغيّر)` : "");
+    $("#pickNote").textContent = mine ? `اخترت ✓ — بانتظار ${v.names[1 - me]}…` : "اختيارك نهائي، فكّر زين قبل تضغط";
   }
 
   $("#tWrap").hidden = !answering || !v.remain;
@@ -304,7 +304,7 @@ function renderCard(v) {
     });
     const o = v.outcome, lastTry = v.type === "rabt" && v.attempt >= 3;
     let verdict = "";
-    if (isNum) verdict = v.match ? "صح! عرفتوا مين الأقل 🎉 تطلعون طابق" : (v.answers[0] !== v.answers[1] ? "خلص الوقت وما اتفقتوا ✗ تنزلون طابق" : "اتفقتوا بس غلط ✗ تنزلون طابق");
+    if (isNum) verdict = v.match ? "صح! عرفتوا مين الأقل 🎉 تطلعون طابق" : (v.answers[0] !== v.answers[1] ? "اختلفتوا ✗ تنزلون طابق" : "اتفقتوا بس غلط ✗ تنزلون طابق");
     else if (v.match) verdict = "نفس الكلمة! 🎉 تطلعون طابق";
     else if (o === "up") verdict = "اتفقتوا إنها صح ✓ تطلعون طابق";
     else if (o === "retry") verdict = (v.answers[0] && v.answers[1]) ? `ما تطابقت.. الحين اربطوا بين كلماتكم: «${v.answers[0]}» و «${v.answers[1]}»` : "ما لحقتوا.. نعيد المحاولة";
